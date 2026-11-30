@@ -72,11 +72,12 @@ func onSite(raw string) bool {
 
 // FuzzParseLink holds that an accepted install link names a mod id and a version of safe characters only.
 func FuzzParseLink(f *testing.F) {
-	f.Add("vintagestorymodinstall://carryon@1.14.3")
-	f.Add("vintagestorymodinstall://carryon@0.13.0-pre.2/")
-	f.Add("vintagestorymodinstall://carryon")
-	f.Add("https://mods.vintagestory.at/carryon")
-	f.Add("vintagestorymodinstall://../x@1")
+	for _, raw := range goodLinks {
+		f.Add(raw)
+	}
+	for _, raw := range badLinks {
+		f.Add(raw)
+	}
 	f.Fuzz(func(t *testing.T, raw string) {
 		ref, err := ParseLink(raw)
 		if err == nil && (!refModID.MatchString(ref.ModID) || !refVersion.MatchString(ref.Version)) {
