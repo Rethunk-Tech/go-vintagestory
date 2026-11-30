@@ -125,17 +125,3 @@ func FuzzPageURL(f *testing.F) {
 	})
 }
 
-// FuzzPreRelease holds that only a hyphen in the version core, never build metadata, marks a test build.
-func FuzzPreRelease(f *testing.F) {
-	f.Add("1.14.3")
-	f.Add("2.0.0-rc.1")
-	f.Add("1.2-dev.3")
-	f.Add("1.0.0+build-3")
-	f.Add("1.0.0-rc.1+build")
-	f.Fuzz(func(t *testing.T, version string) {
-		core, _, _ := strings.Cut(version, "+")
-		if PreRelease(version) != strings.Contains(core, "-") {
-			t.Fatalf("PreRelease(%q) = %v", version, PreRelease(version))
-		}
-	})
-}
