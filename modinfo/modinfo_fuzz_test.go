@@ -31,7 +31,8 @@ func FuzzParse(f *testing.F) {
 		if len(info.Dependencies) > n || len(info.Authors) > n {
 			t.Fatalf("slice longer than input: deps=%d authors=%d n=%d", len(info.Dependencies), len(info.Authors), n)
 		}
-		if len(info.Name) > n || len(info.ModID) > n || len(info.Version) > n || len(info.GameVersion) > n {
+		// An invalid UTF-8 byte decodes to U+FFFD, three bytes, as Newtonsoft also decodes it.
+		if m := 3 * n; len(info.Name) > m || len(info.ModID) > m || len(info.Version) > m || len(info.GameVersion) > m {
 			t.Fatalf("field longer than input")
 		}
 	})
