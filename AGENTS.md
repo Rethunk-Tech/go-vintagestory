@@ -5,11 +5,6 @@ mod manifests, game logs, world databases and the Mod DB API. Any Go program tha
 a log or a world, or that talks to the Mod DB, imports it; it imports nothing from them, so it never
 knows what a caller does with a mod or a save.
 
-## Gate
-
-`gate` is the command. Each override in `.gate.toml` is there because a runner
-cannot resolve that check from PATH.
-
 ## Shape
 
 - `savedb.Read` is the one path into a `.vcdbs`, and it opens the database read-only and immutable.
