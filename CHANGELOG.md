@@ -6,6 +6,12 @@ Notable changes to `go-vintagestory`. The format follows
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-14
+
+### Changed
+
+- Updated dependencies: `go-httpkit` v0.3.3, `go-lenientjson` v0.2.1, `go-safefs` v0.10.1 and the tool chain.
+
 ## [0.1.1] - 2026-11-21
 
 ### Fixed
@@ -24,6 +30,7 @@ Notable changes to `go-vintagestory`. The format follows
 - `savedb`: `Read` opens a world's `.vcdbs` read-only and returns its name, play style, game version, play time, world id and the mod domains its blocks and items record.
 - `moddb`: `Client` lists, reads and tags against the Vintage Story Mod DB, with release selection (`Newest`, `PreRelease`), id and page helpers, and `ParseLink` for `vintagestorymodinstall://` links.
 
-[Unreleased]: https://github.com/Rethunk-Tech/go-vintagestory/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/Rethunk-Tech/go-vintagestory/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/Rethunk-Tech/go-vintagestory/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/Rethunk-Tech/go-vintagestory/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/Rethunk-Tech/go-vintagestory/releases/tag/v0.1.0
