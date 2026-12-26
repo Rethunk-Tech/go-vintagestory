@@ -59,13 +59,26 @@ const (
 	NoAssembly = "declared as code mod, but there are no .dll files"
 )
 
-// FirstException is the first non-blank line after a failure header, which names what threw; a fallback when the log
-// holds none.
+// modTag is the mod id in brackets the game writes before the text of an exception it logs.
+var modTag = regexp.MustCompile(`^\[[^\]\s]+\] ?`)
+
+// FirstException is the first non-blank line after a failure header, which names what threw. A line the game logs
+// for an exception ("[id] Exception: ...") gives its text from "Exception:" on; another logged entry is unrelated, so
+// it gives the fallback. A line in another shape is returned as it is. The fallback is returned when the log holds no
+// non-blank line.
 func FirstException(lines []string) string {
 	for _, l := range lines {
-		if l = strings.TrimSpace(l); l != "" {
+		if l = strings.TrimSpace(l); l == "" {
+			continue
+		}
+		entry, ok := ParseLine(l)
+		if !ok {
 			return l
 		}
+		if msg := modTag.ReplaceAllString(entry.Message, ""); strings.HasPrefix(msg, "Exception: ") {
+			return msg
+		}
+		return "threw an exception"
 	}
 	return "threw an exception"
 }

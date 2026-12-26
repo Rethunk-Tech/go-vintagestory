@@ -53,7 +53,7 @@ func main() {
 | `modinfo.Parse` | Reads a manifest as leniently as the game: any key case, comments, trailing commas. Dependencies come back lower-cased and sorted; a manifest that is not a JSON object is an error, never a zero value. |
 | `vslog.ParseLine` | Returns the time of day, the game's own level word untouched, and the message. Reports false for any line in another shape, such as a stack trace's. |
 | `vslog.GameVersion` | The version a log message names, its "v" stripped; empty when the message names none. |
-| `vslog.FirstException` | The first non-blank line after a failure header, or a fixed fallback; never empty. |
+| `vslog.FirstException` | The first non-blank line after a failure header, from "Exception:" on when the game logged a thrown exception; a fixed fallback for another logged entry; never empty. |
 | `savedb.Read` | Opens the database read-only and immutable, so a world the game holds open is readable and nothing is written. Fields the row does not hold stay empty; a row that is not a protobuf message is an error. Domains are lower-cased, sorted and free of the game's own. |
 | `moddb.New` | Keeps the client's configuration only, so it is safe for concurrent use; redirects to another origin are refused. |
 | `moddb.Client.Mods` | Returns the whole match in one answer, since the API has no offset; no result is an empty slice, not nil. A text search without an order is ordered by downloads. |

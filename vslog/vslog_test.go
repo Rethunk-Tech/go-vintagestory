@@ -49,6 +49,18 @@ func TestFirstExceptionSkipsToTheThrowingLine(t *testing.T) {
 	}
 }
 
+// The game logs a thrown exception as its own entry, headed by the mod's id.
+func TestFirstExceptionReadsALoggedExceptionAndSkipsAnUnrelatedEntry(t *testing.T) {
+	logged := []string{"1.1.2026 10:00:00 [Error] [mymod] Exception: Object reference not set", "   at MyMod.Start()"}
+	if got := FirstException(logged); got != "Exception: Object reference not set" {
+		t.Fatalf("logged exception = %q", got)
+	}
+	unrelated := []string{"1.1.2026 10:00:00 [Error] [mymod] Could not resolve some dependencies:"}
+	if got := FirstException(unrelated); got != "threw an exception" {
+		t.Fatalf("unrelated entry = %q", got)
+	}
+}
+
 // The game writes CRLF on Windows, and a dependency it found missing has no version.
 func TestFailureAndDependencyLinesTakeCRLFAndAVersionlessDependency(t *testing.T) {
 	f := FailureLine.FindStringSubmatch("1.1.2026 10:00:00 [Error] [mymod] Could not resolve some dependencies:\r")
