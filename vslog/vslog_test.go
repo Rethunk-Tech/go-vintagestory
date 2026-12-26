@@ -48,3 +48,19 @@ func TestFirstExceptionSkipsToTheThrowingLine(t *testing.T) {
 		t.Fatalf("empty log = %q", got)
 	}
 }
+
+// The game writes CRLF on Windows, and a dependency it found missing has no version.
+func TestFailureAndDependencyLinesTakeCRLFAndAVersionlessDependency(t *testing.T) {
+	f := FailureLine.FindStringSubmatch("1.1.2026 10:00:00 [Error] [mymod] Could not resolve some dependencies:\r")
+	if f == nil || f[1] != "Error" || f[2] != "mymod" || f[3] != "Could not resolve some dependencies:" {
+		t.Fatalf("failure line = %q", f)
+	}
+	d := DependencyLine.FindStringSubmatch("    vsimgui - Missing\r")
+	if d == nil || d[1] != "vsimgui" || d[2] != "" || d[3] != "Missing" {
+		t.Fatalf("versionless dependency = %q", d)
+	}
+	d = DependencyLine.FindStringSubmatch("    carryon@1.14.3 - Missing\r")
+	if d == nil || d[1] != "carryon" || d[2] != "1.14.3" || d[3] != "Missing" {
+		t.Fatalf("versioned dependency = %q", d)
+	}
+}

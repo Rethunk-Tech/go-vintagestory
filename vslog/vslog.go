@@ -39,11 +39,13 @@ func GameVersion(message string) string {
 
 var (
 	// FailureLine matches an error or fatal line the game attributes to one mod: the level, the mod id in brackets,
-	// and the message. Its groups are the level, the mod id and the message.
-	FailureLine = regexp.MustCompile(`^\d{1,2}\.\d{1,2}\.\d{4} \d\d:\d\d:\d\d \[(Error|Fatal)\] \[([^\]\s]+)\] ?(.*)$`)
-	// DependencyLine matches one indented dependency line under a failure: the dependency's id, the version asked for,
-	// and the site's or loader's reason, all separated by " - ".
-	DependencyLine = regexp.MustCompile(`^\s+(\S+?)@(\S+) - (.*)$`)
+	// and the message. Its groups are the level, the mod id and the message. The message takes no trailing CR, since
+	// the game writes CRLF on Windows.
+	FailureLine = regexp.MustCompile(`^\d{1,2}\.\d{1,2}\.\d{4} \d\d:\d\d:\d\d \[(Error|Fatal)\] \[([^\]\s]+)\] ?(.*?)\r?$`)
+	// DependencyLine matches one indented dependency line under a failure: the dependency's id, the version asked for
+	// (empty when the game names none, as for a dependency that is simply missing), and the site's or loader's reason,
+	// all separated by " - ".
+	DependencyLine = regexp.MustCompile(`^\s+(\S+?)(?:@(\S+))? - (.*?)\r?$`)
 )
 
 // Messages the game writes at error level under the id of the mod that failed.

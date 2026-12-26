@@ -6,6 +6,10 @@ Notable changes to `go-vintagestory`. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- `vslog`: `FailureLine` and `DependencyLine` no longer keep a trailing CR from a CRLF log, and `DependencyLine` matches a dependency the game lists with no version (`    vsimgui - Missing`), leaving its version group empty.
+
 ## [0.1.2] - 2026-12-14
 
 ### Changed
