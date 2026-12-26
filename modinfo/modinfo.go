@@ -33,7 +33,11 @@ func Parse(b []byte) (ModInfo, error) {
 		return ModInfo{}, errors.New("modinfo is not a JSON object")
 	}
 	raw, _ := members(clean)
-	info := ModInfo{Name: text(raw, "name"), ModID: text(raw, "modid"), Version: text(raw, "version")}
+	name := untrimmed(raw, "name")
+	info := ModInfo{Name: strings.TrimSpace(name), ModID: text(raw, "modid"), Version: text(raw, "version")}
+	if f := field(raw, "modid"); f == nil || string(f) == "null" {
+		info.ModID = modIDFromName(name)
+	}
 	var authors []string
 	_ = json.Unmarshal(field(raw, "authors"), &authors)
 	for _, a := range authors {
@@ -95,6 +99,11 @@ func field(raw []member, name string) json.RawMessage {
 }
 
 func text(raw []member, name string) string {
+	return strings.TrimSpace(untrimmed(raw, name))
+}
+
+// untrimmed is the field's text as the game holds it, spaces kept.
+func untrimmed(raw []member, name string) string {
 	f := field(raw, name)
 	var n json.Number // Newtonsoft reads a bare number as the string it spells
 	if json.Unmarshal(f, &n) == nil && n != "" {
@@ -104,5 +113,22 @@ func text(raw []member, name string) string {
 	if json.Unmarshal(f, &s) != nil {
 		return ""
 	}
-	return strings.TrimSpace(s)
+	return s
+}
+
+// modIDFromName is the id the game derives from a mod's name when its manifest names none: the name's ASCII letters
+// and digits, lower-cased. The game refuses a name that starts with a digit, so such a name derives no id.
+func modIDFromName(name string) string {
+	if name != "" && name[0] >= '0' && name[0] <= '9' {
+		return ""
+	}
+	return strings.Map(func(r rune) rune {
+		switch {
+		case 'A' <= r && r <= 'Z':
+			return r + 'a' - 'A'
+		case 'a' <= r && r <= 'z', '0' <= r && r <= '9':
+			return r
+		}
+		return -1
+	}, name)
 }

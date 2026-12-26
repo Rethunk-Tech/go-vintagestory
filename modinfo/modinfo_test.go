@@ -63,3 +63,19 @@ func TestParseDuplicateGameDepCase(t *testing.T) {
 		t.Fatalf("info = %+v, %v", info, err)
 	}
 }
+
+// A manifest with no modid, or a null one, gets the id the game derives from its name; a present modid, even empty,
+// stays as it is.
+func TestParseDerivesAMissingModIDFromTheName(t *testing.T) {
+	for in, want := range map[string]string{
+		`{"name": "Carry On!"}`:                "carryon",
+		`{"name": "Carry On!", "modid": null}`: "carryon",
+		`{"name": "Carry On!", "modid": ""}`:   "",
+		`{"name": "3D Map"}`:                   "",
+	} {
+		info, err := Parse([]byte(in))
+		if err != nil || info.ModID != want {
+			t.Fatalf("%s: info = %+v, %v", in, info, err)
+		}
+	}
+}
